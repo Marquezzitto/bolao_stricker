@@ -1,26 +1,32 @@
-# Bolão Stricker Comercial 2026
+# Bolão Stricker Comercial 2026 - Firebase + GitHub Pages
 
-Sistema estático de gerenciamento de bolão, com HTML, CSS e JavaScript puro.
+## Publicação
+1. Faça backup dos dados do site antigo (Configurações > Exportar backup JSON) **antes de substituir os arquivos**.
+2. No GitHub, repositório `bolao_stricker`, substitua `index.html`, `style.css`, `app.js` e adicione `firebase.js` na raiz. O `README.md` é opcional.
+3. No Firebase > Firestore > Regras, confira se as regras publicadas são iguais às do arquivo `firestore.rules`. **Não** é necessário publicar `firestore.rules` no GitHub para o site funcionar; ele é uma cópia de referência.
+4. Confirme em Firebase Authentication > Configurações > Domínios autorizados que `marquezzitto.github.io` está autorizado.
+5. Abra `https://marquezzitto.github.io/bolao_stricker/` e clique em **Entrar como administrador**. Entre com o e-mail e a senha cadastrados no Firebase Authentication.
+6. No primeiro login, se o banco estiver vazio, o app cria 10 participantes com pagamentos pendentes. Se houver backup anterior, importe-o na aba Administração.
+7. Abra o mesmo link em outro navegador sem login: ele terá acesso apenas aos jogos, totais agregados e resultado, atualizados em tempo real.
 
-## Publicar no GitHub Pages
-1. Crie um repositório no GitHub (por exemplo, `bolao-stricker`).
-2. Envie `index.html`, `style.css` e `app.js` para a raiz do repositório.
-3. Em **Settings > Pages**, escolha **Deploy from a branch**, branch **main**, pasta **/(root)** e salve.
-4. Abra o endereço indicado pelo GitHub Pages após a publicação.
+## Arquitetura e privacidade
+- `administracao/bolao`: dados completos, inclusive nomes e contribuições individuais. Leitura e escrita restritas ao UID de administrador nas regras do Firestore.
+- `publico/bolao`: contagem de participantes, total pago, jogos, recibos identificadores, resultado e prêmio. Leitura pública, escrita só do administrador.
+- **Não publique comprovantes Pix, CPF, telefone, senha, backups ou dados privados no GitHub.** Identificadores de recibo e dezenas cadastradas são públicos.
+- O arquivo `firebase.js` contém apenas a configuração pública do aplicativo Web, não credenciais de administrador.
+- Os resultados são inseridos manualmente após consulta à CAIXA. O sistema não realiza apostas nem verifica automaticamente os resultados na CAIXA.
+- O saldo é uma estimativa a partir dos jogos cadastrados, não uma conciliação bancária.
+- Se o projeto Firebase estiver indisponível ou fora das cotas gratuitas, o painel pode parar de atualizar.
 
-## Como usar
-- Os 10 nomes iniciais estão cadastrados, todos com pagamento **pendente**.
-- Confirme pagamentos na aba Participantes. Altere valores diretamente na tabela.
-- Após registrar apostas no portal oficial, cadastre cada jogo na aba Jogos.
-- No dia do sorteio, consulte a CAIXA e informe as seis dezenas na aba Sorteio.
-- Informe o prêmio efetivamente recebido para calcular a divisão proporcional.
-- Exporte um backup JSON sempre que fizer alterações importantes.
+## Testes de aceitação
+1. Entre como administrador e adicione um participante; confirme que o total público muda no outro navegador.
+2. Marque pagamento e confirme que o valor agregado muda, sem revelar o valor individual ao público.
+3. Cadastre seis dezenas e confirme que aparecem no outro navegador.
+4. Insira seis dezenas de resultado e confira os acertos.
+5. Saia do login e verifique que botões de edição somem; tentar escrever diretamente no Firestore sem login deve ser negado pelas regras.
+6. Exporte um backup JSON e guarde-o fora do repositório.
 
-## Limitações importantes
-- O site **não** aposta na CAIXA, não consulta automaticamente resultados e não é um bolão oficial da CAIXA.
-- O `localStorage` é **local por navegador/dispositivo**. O GitHub Pages não sincroniza dados, não possui login nem fornece privacidade de dados editados localmente. Não use esta versão como painel compartilhado em tempo real.
-- Apagar dados do navegador pode eliminar as informações. Guarde backups em local seguro.
-- Para um sistema multiusuário, conecte um backend (por exemplo, Supabase) com autenticação, políticas de acesso e atualizações em tempo real. Nunca coloque chaves secretas no JavaScript público.
-- O saldo exibido é estimado: jogos cadastrados multiplicados pelo preço configurado, não um registro contábil de despesas efetivas.
-- O rateio considera apenas participantes marcados como pagos, proporcional ao valor de contribuição. Combine as regras do bolão por escrito antes das apostas.
-- Não armazene dados pessoais sensíveis nem comprovantes de Pix no repositório público.
+## Observações
+- Esta é uma versão de validação para um único administrador. Alterações concorrentes feitas pelo mesmo administrador em várias abas podem sobrescrever dados; evite editar em duas abas simultaneamente.
+- Os dez nomes iniciais não têm pagamento confirmado.
+- Para dados já cadastrados no navegador antigo, importe o backup JSON após entrar como administrador.
