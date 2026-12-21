@@ -25,7 +25,7 @@ $('gamesList').innerHTML=d.games.length?d.games.map((g,i)=>`<article class="game
 $('drawBalls').innerHTML=balls(d.draw);$('drawInfo').textContent=d.draw.length===6?`Concurso ${d.contest||'não informado'} · ${d.drawDate||'data não informada'}`:'Aguardando as seis dezenas oficiais.';
 $('prizeSummary').textContent=`Prêmio informado pelo organizador: ${money(d.prize)}. Valores sujeitos à confirmação oficial.`;
 if(d.draw.length===6){const counts={4:0,5:0,6:0};const rows=d.games.map((g,i)=>{const hits=g.nums.filter(n=>d.draw.includes(n)).length;if(hits>=4)counts[hits]++;return `<article class="game"><strong>Jogo ${i+1}</strong> <span class="tag">${hits} acertos${hits===4?' · QUADRA':hits===5?' · QUINA':hits===6?' · SENA':''}</span><div class="balls">${balls(g.nums,d.draw)}</div></article>`});$('results').innerHTML=`<p>Quadras: <b>${counts[4]}</b> · Quinas: <b>${counts[5]}</b> · Senas: <b>${counts[6]}</b></p>${rows.join('')||'Nenhum jogo cadastrado.'}`}else $('results').innerHTML='<p class="hint">Aguardando resultado.</p>';
-if(admin&&privateData){$('peopleBody').innerHTML=privateData.people.map(p=>`<tr data-id="${esc(p.id)}"><td><input class="editName" aria-label="Nome" maxlength="80" value="${esc(p.name)}"></td><td><input class="editValue" aria-label="Contribuição" type="number" min="0" max="1000000" step="0.01" value="${p.value}"></td><td><input class="editPaid" type="checkbox" aria-label="Pago" ${p.paid?'checked':''}></td><td><button class="deletePerson danger" type="button">Excluir</button></td></tr>`).join('');$('gameOwner').innerHTML='<option value="">Não informado</option>'+privateData.people.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');$('ticketPrice').value=privateData.price;$('poolName').value=privateData.name;$('contest').value=privateData.contest;$('drawDate').value=privateData.drawDate;$('prize').value=privateData.prize;renderPicker('picker','selection',chosen);renderPicker('drawPicker','drawSelection',drawChosen);renderShares(privateData)}}
+if(admin&&privateData){$('peopleBody').innerHTML=privateData.people.map(p=>`<tr data-id="${esc(p.id)}"><td><strong>${esc(p.name)}</strong></td><td>${money(p.value)}</td><td><span class="tag">${p.paid?'Pago':'Pendente'}</span></td><td><div class="actions"><button class="editPerson" type="button">✏️ Editar</button><button class="deletePerson danger" type="button">Excluir</button></div></td></tr>`).join('');$('gameOwner').innerHTML='<option value="">Não informado</option>'+privateData.people.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');$('ticketPrice').value=privateData.price;$('poolName').value=privateData.name;$('contest').value=privateData.contest;$('drawDate').value=privateData.drawDate;$('prize').value=privateData.prize;renderPicker('picker','selection',chosen);renderPicker('drawPicker','drawSelection',drawChosen);renderShares(privateData)}}
 function balls(nums,hits=[]){return (nums||[]).map(n=>`<span class="ball ${hits.includes(n)?'hit':''}">${String(n).padStart(2,'0')}</span>`).join('')}
 function renderPicker(target,label,set){$(target).innerHTML=Array.from({length:60},(_,i)=>`<button type="button" data-num="${i+1}" class="${set.has(i+1)?'selected':''}" aria-pressed="${set.has(i+1)}">${String(i+1).padStart(2,'0')}</button>`).join('');$(label).textContent=`${set.size} de 6 dezenas selecionadas`}
 function renderShares(d){const people=d.people.filter(p=>p.paid&&p.value>0),total=people.reduce((s,p)=>s+Math.round(p.value*100),0);if(!total){$('shares').textContent='Nenhuma contribuição paga.';return}const prize=Math.round(d.prize*100);const shares=people.map(p=>{const exact=prize*Math.round(p.value*100)/total;return {p,cents:Math.floor(exact),fraction:exact-Math.floor(exact)}});let remaining=prize-shares.reduce((s,x)=>s+x.cents,0);shares.sort((a,b)=>b.fraction-a.fraction);for(let i=0;i<remaining;i++)shares[i%shares.length].cents++;shares.sort((a,b)=>a.p.name.localeCompare(b.p.name));$('shares').innerHTML='<div class="tablewrap"><table><thead><tr><th>Nome</th><th>Contribuição</th><th>Percentual</th><th>Rateio</th></tr></thead><tbody>'+shares.map(x=>`<tr><td>${esc(x.p.name)}</td><td>${money(x.p.value)}</td><td>${(x.p.value*10000/total).toFixed(2)}%</td><td>${money(x.cents/100)}</td></tr>`).join('')+'</tbody></table></div>'}
@@ -36,8 +36,33 @@ $('toggleLogin').addEventListener('click',()=>$('loginPanel').classList.toggle('
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();try{await signInWithEmailAndPassword(auth,$('email').value.trim(),$('password').value);$('password').value='';notify('Login realizado.')}catch(err){errMsg(err)}});
 $('logout').addEventListener('click',async()=>{try{await signOut(auth)}catch(e){errMsg(e)}});
 $('personForm').addEventListener('submit',async e=>{e.preventDefault();const name=$('personName').value.trim(),value=Number($('personValue').value);if(!name||!Number.isFinite(value)||value<0||value>1000000)return notify('Nome ou valor inválido.');await update(d=>d.people.push({id:id(),name,value:Math.round(value*100)/100,paid:false}));$('personName').value=''});
-$('peopleBody').addEventListener('change',async e=>{const row=e.target.closest('tr');if(!row)return;const personId=row.dataset.id;const p=privateData?.people.find(x=>x.id===personId);if(!p)return;const cl=e.target.classList;if(cl.contains('editName')){const name=e.target.value.trim();if(!name)return render();await update(d=>{d.people.find(x=>x.id===personId).name=name})}else if(cl.contains('editValue')){const value=Number(e.target.value);if(e.target.value===''||!Number.isFinite(value)||value<0||value>1000000)return render();await update(d=>{d.people.find(x=>x.id===personId).value=Math.round(value*100)/100})}else if(cl.contains('editPaid'))await update(d=>{d.people.find(x=>x.id===personId).paid=e.target.checked})});
-$('peopleBody').addEventListener('click',async e=>{if(!e.target.classList.contains('deletePerson'))return;const row=e.target.closest('tr'),p=privateData.people.find(x=>x.id===row.dataset.id);if(confirm(`Excluir ${p.name}?`))await update(d=>{d.people=d.people.filter(x=>x.id!==p.id)})});
+$('peopleBody').addEventListener('click',async e=>{
+  const button=e.target.closest('button');if(!button||!admin||!privateData)return;
+  const row=button.closest('tr'),personId=row?.dataset.id;
+  const person=privateData.people.find(p=>p.id===personId);if(!person)return;
+  if(button.classList.contains('deletePerson')){
+    if(confirm(`Tem certeza que deseja excluir ${person.name}? Essa ação altera a quantidade de participantes e os totais.`)){
+      await update(d=>{d.people=d.people.filter(p=>p.id!==personId)});
+    }
+  }else if(button.classList.contains('editPerson')){
+    $('editId').value=personId;
+    $('editName').value=person.name;
+    $('editValue').value=person.value;
+    $('editPaid').checked=person.paid;
+    $('editDialog').showModal();
+  }
+});
+$('editForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const personId=$('editId').value;
+  const name=$('editName').value.trim();
+  const raw=$('editValue').value;
+  const value=Number(raw);
+  if(!name||raw===''||!Number.isFinite(value)||value<0||value>1000000){notify('Informe nome e contribuição válidos.');return}
+  await update(d=>{const p=d.people.find(x=>x.id===personId);if(!p)return;p.name=name;p.value=Math.round(value*100)/100;p.paid=$('editPaid').checked});
+  $('editDialog').close();
+});
+$('cancelEdit').addEventListener('click',()=>$('editDialog').close());
 $('gameForm').addEventListener('submit',async e=>{e.preventDefault();if(chosen.size!==6)return notify('Selecione seis dezenas.');const nums=[...chosen].sort((a,b)=>a-b);if(privateData.games.some(g=>[...g.nums].sort((a,b)=>a-b).join(',')===nums.join(',')))return notify('Jogo duplicado.');await update(d=>d.games.push({id:id(),nums,owner:$('gameOwner').value,receipt:$('gameReceipt').value.trim()}));chosen.clear();$('gameReceipt').value='';renderPicker('picker','selection',chosen)});
 $('gamesList').addEventListener('click',async e=>{const b=e.target.closest('.deleteGame');if(b&&confirm('Excluir este jogo?'))await update(d=>{d.games=d.games.filter(g=>g.id!==b.dataset.id)})});
 $('saveDraw').addEventListener('click',async()=>{if(drawChosen.size!==6)return notify('Selecione seis dezenas sorteadas.');await update(d=>{d.draw=[...drawChosen].sort((a,b)=>a-b);d.contest=$('contest').value.trim();d.drawDate=$('drawDate').value})});
