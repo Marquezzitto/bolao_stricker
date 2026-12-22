@@ -30,3 +30,10 @@
 - Esta é uma versão de validação para um único administrador. Alterações concorrentes feitas pelo mesmo administrador em várias abas podem sobrescrever dados; evite editar em duas abas simultaneamente.
 - Os dez nomes iniciais não têm pagamento confirmado.
 - Para dados já cadastrados no navegador antigo, importe o backup JSON após entrar como administrador.
+
+## Jogos em rascunho
+- Cadastre um jogo antes de apostar, com as seis dezenas e o participante que as escolheu.
+- Use **Editar jogo** para mudar dezenas, autor, comprovante ou situação.
+- **Rascunho** não é uma aposta oficial. Só marque **Registrado na CAIXA** depois de efetivamente apostar.
+- O saldo estimado desconta apenas jogos marcados como registrados.
+- Jogos antigos sem campo de situação são tratados como rascunho, por segurança. Confira-os individualmente.
