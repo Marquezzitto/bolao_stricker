@@ -2,7 +2,7 @@
 
 ## Publicação
 1. Faça backup dos dados do site antigo (Configurações > Exportar backup JSON) **antes de substituir os arquivos**.
-2. No GitHub, repositório `bolao_stricker`, substitua `index.html`, `style.css`, `app.js` e adicione `firebase.js` na raiz. O `README.md` é opcional.
+2. No GitHub, repositório `bolao_stricker`, substitua `index.html`, `style.css`, `app.js`, `virada.js` e adicione `firebase.js` na raiz. O `README.md` é opcional.
 3. No Firebase > Firestore > Regras, confira se as regras publicadas são iguais às do arquivo `firestore.rules`. **Não** é necessário publicar `firestore.rules` no GitHub para o site funcionar; ele é uma cópia de referência.
 4. Confirme em Firebase Authentication > Configurações > Domínios autorizados que `marquezzitto.github.io` está autorizado.
 5. Abra `https://marquezzitto.github.io/bolao_stricker/` e clique em **Entrar como administrador**. Entre com o e-mail e a senha cadastrados no Firebase Authentication.
@@ -12,9 +12,10 @@
 ## Arquitetura e privacidade
 - `administracao/bolao`: dados completos, inclusive nomes e contribuições individuais. Leitura e escrita restritas ao UID de administrador nas regras do Firestore.
 - `publico/bolao`: contagem de participantes, total pago, jogos, recibos identificadores, resultado e prêmio. Leitura pública, escrita só do administrador.
-- **Não publique comprovantes Pix, CPF, telefone, senha, backups ou dados privados no GitHub.** Identificadores de recibo e dezenas cadastradas são públicos.
+- `publico/aovivo`: bolas marcadas ao vivo e link do vídeo. `publico/arquivos` e `publico/arq_*`: comprovantes e PDFs, divididos em partes. Todos têm leitura pública.
+- **Não publique CPF, chave Pix, telefone, senha, backups ou dados privados no GitHub nem na aba Comprovantes.** Cubra esses dados e os códigos dos bilhetes antes de enviar. Identificadores de recibo e dezenas cadastradas são públicos.
 - O arquivo `firebase.js` contém apenas a configuração pública do aplicativo Web, não credenciais de administrador.
-- Os resultados são inseridos manualmente após consulta à CAIXA. O sistema não realiza apostas nem verifica automaticamente os resultados na CAIXA.
+- O resultado do concurso 3100 é buscado automaticamente (CAIXA e, se falhar, um espelho não oficial). O organizador também pode marcar as bolas uma a uma. O sistema não realiza apostas.
 - O saldo é uma estimativa a partir dos jogos cadastrados, não uma conciliação bancária.
 - Se o projeto Firebase estiver indisponível ou fora das cotas gratuitas, o painel pode parar de atualizar.
 
@@ -37,3 +38,10 @@
 - **Rascunho** não é uma aposta oficial. Só marque **Registrado na CAIXA** depois de efetivamente apostar.
 - O saldo estimado desconta apenas jogos marcados como registrados.
 - Jogos antigos sem campo de situação são tratados como rascunho, por segurança. Confira-os individualmente.
+
+## Dia do sorteio (01/01/2027, 11h de Brasília)
+1. A partir das 10h30 o site abre direto na aba **Sorteio ao vivo**, com a transmissão da CAIXA.
+2. Entre como administrador e toque em cada bola assim que ela sair: ela aparece na hora para todos.
+3. Com as seis, clique em **Salvar resultado**. O resultado oficial, quando publicado, tem prioridade.
+4. Para treinar sem gravar nada, abra o site com `?ensaio=1` no fim do endereço.
+5. Jogos em rascunho aparecem na conferência, mas não contam como prêmio.
