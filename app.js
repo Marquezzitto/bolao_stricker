@@ -2,7 +2,7 @@ import {auth,db} from './firebase.js';
 import {onAuthStateChanged,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js';
 import {doc,onSnapshot,getDoc,writeBatch} from 'https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js';
 
-import {CONCURSO,SORTEIO,inicia,sorteioAtual,liveNums,rateio,salvaAoVivo,setRecado,textoFase,renderArquivos,confete,ensaio} from './virada.js?v=2';
+import {CONCURSO,SORTEIO,inicia,sorteioAtual,liveNums,rateio,salvaAoVivo,setRecado,textoFase,renderArquivos,confete,ensaio} from './virada.js?v=3';
 
 const ADMIN_UID='xxsoLqLpulPinFHjSUgJi11RB702';
 const PUB=doc(db,'publico','bolao'),PRIV=doc(db,'administracao','bolao');

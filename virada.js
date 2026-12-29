@@ -56,7 +56,7 @@ export function textoFase(completo){
 
 // ---------- Vídeo ----------
 export function idYoutube(url){const m=String(url).trim().match(/(?:youtu\.be\/|[?&]v=|\/live\/|\/embed\/)([\w-]{11})(?![\w-])/);return m?m[1]:''}
-let videoSrc='',videoPedido=false;
+let videoSrc=null,videoPedido=false;
 function montaVideo(forcar=false){
   const vid=idYoutube(live.video||'');
   const mostrar=videoPedido||vid||(Date.now()>=ABRE_VIDEO&&Date.now()<SORTEIO+6*60*MINUTO);
